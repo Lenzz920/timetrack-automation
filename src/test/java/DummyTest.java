@@ -34,28 +34,24 @@ public class DummyTest {
                         "password": "%s"
                         }
                         """.formatted(username, password))
-                .log().all()
                 .when()
                 .post("/api/auth/login")
                 .then()
                 .statusCode(200)
-                .log().all()
                 .extract()
                 .cookie("session");
     }
 
     ValidatableResponse getCategories(String cookie) {
         return request(cookie)
-                .log().all()
                 .when()
                 .get("/api/categories")
-                .then()
-                .log().all();
+                .then();
     }
 
     @Test
     void loggingIn() {
-        System.out.println(login(username, password));
+        //System.out.println(login(username, password));
     }
 
     @Test
@@ -98,10 +94,10 @@ public class DummyTest {
                 .extract()
                 .response();
 
-        System.out.println("---------------------------------");
-        System.out.println(categoryResponse.statusCode());
-        System.out.println(categoryResponse.contentType());
-        System.out.println(categoryResponse.body().asString());
+//        System.out.println("---------------------------------");
+//        System.out.println(categoryResponse.statusCode());
+//        System.out.println(categoryResponse.contentType());
+//        System.out.println(categoryResponse.body().asString());
     }
 
     @Test
@@ -111,15 +107,15 @@ public class DummyTest {
         int numberOfCategoriesWithMoreThanFiftySessions = response.path("findAll { it.sessionCount > 50 }.size()");
         assertEquals(2, numberOfCategoriesWithMoreThanFiftySessions);
 
-        System.out.println("----------------------");
+        //System.out.println("----------------------");
         Object one = response.path("findAll { it.sessionCount > 50 }");
         Object two = response.path("findAll { it.sessionCount > 50 }.sessionCount");
         Object three = response.path("findAll { it.sessionCount > 50 }.size()");
         Object four = response.path("findAll { it.sessionCount > 50 }.size");
-        System.out.println(one);
-        System.out.println(two);
-        System.out.println(three);
-        System.out.println(four);
+//        System.out.println(one);
+//        System.out.println(two);
+//        System.out.println(three);
+//        System.out.println(four);
     }
 
 }
