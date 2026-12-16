@@ -17,11 +17,12 @@ public class StatisticsDataset {
             new SessionData("2026-01-04", "09:00", "10:00", "note", "work"),
 
             //3 days of the second week of January
-            new SessionData("2026-01-05", "09:00", "09:20", "note", "study"),
-            new SessionData("2026-01-05", "09:30", "09:35", "note", "study"),
-            new SessionData("2026-01-05", "10:00", "10:42", "note", "work"),
-            new SessionData("2026-01-05", "11:00", "23:59", "note", "meeting"),
-            new SessionData("2026-01-05", "10:45", "10:53", "note", "play"),
+            new SessionData("2026-01-05", "09:00", "09:20", "note", "study"), //20 study
+            new SessionData("2026-01-05", "09:30", "09:35", "note", "study"), //5 study
+            new SessionData("2026-01-05", "10:00", "10:42", "note", "work"), //42 work
+            new SessionData("2026-01-05", "11:00", "23:59", "note", "meeting"), //779 meeting
+            new SessionData("2026-01-05", "10:45", "10:53", "note", "play"), //8 play
+
             new SessionData("2026-01-08", "09:00", "09:20", "note", "study"),
             new SessionData("2026-01-08", "09:30", "09:35", "note", "study"),
             new SessionData("2026-01-08", "10:00", "10:42", "note", "work"),
