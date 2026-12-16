@@ -1,13 +1,8 @@
 package api;
 
-import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
 
-import static api.BaseRequest.request;
-
-public class SessionsApi {
-
-    private final String COOKIE;
+public class SessionsApi extends AuthenticatedClient {
 
     private static String toJson(SessionData sessionData) {
         return """
@@ -22,7 +17,7 @@ public class SessionsApi {
     }
 
     public SessionsApi(String cookie) {
-        this.COOKIE = cookie;
+        super(cookie);
     }
 
     public String createSession(SessionData sessionData) {
@@ -32,7 +27,7 @@ public class SessionsApi {
     }
 
     public String createSession() {
-        return request(COOKIE)
+        return request()
                 .body("""
                         {
                         "date":"2026-09-05",
@@ -54,7 +49,7 @@ public class SessionsApi {
     }
 
     public ValidatableResponse postSessionRaw(String body) {
-        return request(COOKIE)
+        return request()
                 .body(body)
                 .post("/api/sessions/")
                 .then()
@@ -62,21 +57,21 @@ public class SessionsApi {
     }
 
     public ValidatableResponse deleteSession(String id) {
-        return request(COOKIE)
+        return request()
                 .delete("/api/sessions/{id}", id)
                 .then()
                 .log().ifValidationFails();
     }
 
     public ValidatableResponse getSession(String id) {
-        return request(COOKIE)
+        return request()
                 .get("/api/sessions/{id}", id)
                 .then()
                 .log().ifValidationFails();
     }
 
     public ValidatableResponse getAllSessions() {
-        return request(COOKIE)
+        return request()
                 .get("/api/data")
                 .then()
                 .log().ifValidationFails();
@@ -87,15 +82,11 @@ public class SessionsApi {
     }
 
     public ValidatableResponse updateSessionRaw(String id, String body) {
-        return request(COOKIE)
+        return request()
                 .body(body)
                 .put("/api/sessions/{id}", id)
                 .then()
                 .log().ifValidationFails();
     }
 
-    public Response whoAmI() {
-        return request(COOKIE)
-                .get("/api/auth/me");
-    }
 }
