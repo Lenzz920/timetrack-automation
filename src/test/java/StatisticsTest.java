@@ -114,4 +114,23 @@ public class StatisticsTest {
                 () -> assertEquals(expectedDays, days, "Days: date, minutes per category, total"));
     }
 
+    @Disabled("No validation is done on the endpoint, so it returns 200 for non Monday dates")
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"2026-01-06", "2026-01-11"})
+    public void weekStatisticsRejectsNonMondayDates(String date) {
+        statistics.getWeek(date).statusCode(400);
+    }
+
+    @Disabled("No validation is done on the endpoint, so it returns 200 for invalid dates")
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"2026-13-01", "2026-02-30"})
+    public void weekStatisticsRejectsInvalidDate(String date) {
+        statistics.getWeek(date).statusCode(400);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"05-01-2026"})
+    public void weekStatisticsRejectsInvalidLayout(String date) {
+        statistics.getWeek(date).statusCode(400);
+    }
 }
