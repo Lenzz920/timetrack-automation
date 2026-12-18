@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -35,9 +36,9 @@ public class StatisticsTest {
         assertEquals(STATISTICS_USERNAME, sessions.whoAmI().then().extract().path("username"),
                 "It's not the statistics username, so those tests can't run");
 
-//        List<String> sessionIds = new ArrayList<>(sessions.getAllSessions().extract().path("sessions.id"));
-//        sessionIds.forEach(sessions::deleteSession);
-//        StatisticsDataset.SESSIONS.forEach(sessions::createSession);
+        List<String> sessionIds = new ArrayList<>(sessions.getAllSessions().extract().path("sessions.id"));
+        sessionIds.forEach(sessions::deleteSession);
+        StatisticsDataset.SESSIONS.forEach(sessions::createSession);
     }
 
     static Stream<Arguments> days() {
@@ -87,8 +88,6 @@ public class StatisticsTest {
                                 .map(StatisticsDataset::expectedDay)
                                 .map(ExpectedDay::asMap)
                                 .toList()));
-
-
     }
 
 
@@ -132,5 +131,71 @@ public class StatisticsTest {
     @ValueSource(strings = {"05-01-2026"})
     public void weekStatisticsRejectsInvalidLayout(String date) {
         statistics.getWeek(date).statusCode(400);
+    }
+
+    static Stream<Arguments> month() {
+        LocalDate monthStart = LocalDate.of(2026, 1, 1);
+        LocalDate monthEnd = LocalDate.of(2026, 1, 31);
+        LocalDate gridStart = monthStart.minusDays(3);
+        LocalDate gridEnd = monthEnd.plusDays(1);
+        Map<String, Integer> monthMinutesByCategory = minutesByCategory(monthStart, monthEnd);
+        List<Map<String, Object>> daysOfMonth = gridStart.datesUntil(gridEnd.plusDays(1))
+                .map(StatisticsDataset::expectedDay)
+                .map(day -> day.asMonthDay(monthStart, monthEnd))
+                .toList();
+
+        return Stream.of(
+                Arguments.of(
+                        monthStart.getYear(),
+                        monthStart.getMonthValue(),
+                        monthStart.toString(),
+                        monthEnd.toString(),
+                        gridStart.toString(),
+                        gridEnd.toString(),
+                        monthMinutesByCategory,
+                        monthMinutesByCategory.values()
+                                .stream()
+                                .mapToInt(Integer::intValue)
+                                .sum(),
+                        daysOfMonth));
+    }
+
+    @ParameterizedTest(name = "{0}-{1}")
+    @MethodSource("month")
+    public void monthStatisticsMatchTheDataset(int expectedYear,
+                                               int expectedMonthNumber,
+                                               String expectedMonthStartDate,
+                                               String expectedMonthEndDate,
+                                               String expectedGridStart,
+                                               String expectedGridEnd,
+                                               Map<String, Integer> expectedMonthMinutesByCategory,
+                                               int expectedTotalMonthMinutes,
+                                               List<Map<String, Object>> expectedGridDays
+    ) {
+        ValidatableResponse actualMonthResponse = statistics.getMonth(expectedYear, expectedMonthNumber);
+        actualMonthResponse.statusCode(200);
+
+        int actualYear = actualMonthResponse.extract().path("year");
+        int actualMonth = actualMonthResponse.extract().path("month");
+        String actualMonthStartDate = actualMonthResponse.extract().path("monthStart");
+        String actualMonthEndDate = actualMonthResponse.extract().path("monthEnd");
+        String actualGridStartDate = actualMonthResponse.extract().path("gridStart");
+        String actualGridEndDate = actualMonthResponse.extract().path("gridEnd");
+        String actualUnit = actualMonthResponse.extract().path("unit");
+        Map<String, Integer> actualMinutesByCategory = actualMonthResponse.extract().path("byCategory");
+        int actualTotalTime = actualMonthResponse.extract().path("total");
+        List<Map<String, Object>> actualGridDays = actualMonthResponse.extract().path("days");
+
+        assertAll("month statistics for year: " + expectedYear + " and month: " + expectedMonthNumber,
+                () -> assertEquals(expectedYear, actualYear, "Year mismatch"),
+                () -> assertEquals(expectedMonthNumber, actualMonth, "Month mismatch"),
+                () -> assertEquals(expectedMonthStartDate, actualMonthStartDate, "Month start date mismatch"),
+                () -> assertEquals(expectedMonthEndDate, actualMonthEndDate, "Month end date mismatch"),
+                () -> assertEquals(expectedGridStart, actualGridStartDate, "Grid start date mismatch"),
+                () -> assertEquals(expectedGridEnd, actualGridEndDate, "Grid end date mismatch"),
+                () -> assertEquals("minutes", actualUnit, "Units mismatch"),
+                () -> assertEquals(expectedMonthMinutesByCategory, actualMinutesByCategory, "Mismatch between minutes per category"),
+                () -> assertEquals(expectedTotalMonthMinutes, actualTotalTime, "Total time mismatch"),
+                () -> assertEquals(expectedGridDays, actualGridDays, "Grid days mismatch"));
     }
 }

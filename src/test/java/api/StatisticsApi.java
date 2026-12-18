@@ -28,6 +28,12 @@ public class StatisticsApi extends AuthenticatedClient{
                 .then();
     }
 
+    public ValidatableResponse getMonth(int year, int month) {
+        return request()
+                .get("/api/stats/month/{year}/{month}",year, month)
+                .then();
+    }
+
     public ValidatableResponse getYear(String year) {
         return request()
                 .get("/api/stats/year/{year}",year)

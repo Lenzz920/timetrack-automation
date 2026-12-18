@@ -1,25 +1,32 @@
 import api.AuthApi;
 import api.SessionsApi;
-import io.restassured.response.ExtractableResponse;
 import io.restassured.response.Response;
-import io.restassured.response.ValidatableResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import testdata.Accounts;
+
+import java.util.stream.Stream;
 
 import static org.hamcrest.Matchers.equalTo;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static testdata.Accounts.OWNER_PASSWORD;
 import static testdata.Accounts.OWNER_USERNAME;
 
 public class AuthTest {
 
+    static Stream<Arguments> wrongLogins() {
+        return Stream.of(
+                Arguments.of("invalidUser", OWNER_PASSWORD),              // an account that doesn't exist
+                Arguments.of(Accounts.OWNER_USERNAME, "@!F(&*@!YFN(@!"),    // a real account, wrong password
+                Arguments.of("", ""));                            // both empty
+    }
+
     @ParameterizedTest
-    @CsvSource({
-            "invalidUser, 1234",
-            OWNER_USERNAME + ", 2345",
-            "'' , ''"
-    })
+    @MethodSource("wrongLogins")
     void negativeLoginTestsFail(String username, String password) {
         Response loginResponse = AuthApi.loginResponse(username, password);
         assertEquals(401, loginResponse.getStatusCode());

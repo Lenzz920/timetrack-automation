@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static testdata.Accounts.OWNER_PASSWORD;
+import static testdata.Accounts.OWNER_USERNAME;
 
 public class DummyTest {
 
@@ -23,8 +25,8 @@ public class DummyTest {
             return spec;
     }
 
-    String username = "test1";
-    String password = "1234";
+    String username = OWNER_USERNAME;
+    String password = OWNER_PASSWORD;
 
     String login(String username, String password) {
         return request(null)
